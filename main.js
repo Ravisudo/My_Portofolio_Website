@@ -1,10 +1,10 @@
 /**
- * RAVI YADAV — PORTFOLIO (REFINED)
+ * RAVI KUMAR (@Ravisudo) — PORTFOLIO
  * main.js — Interactions, animations, canvas systems
  *
- * Hero canvas: Option C — sparse node graph, upper-right quadrant
- * Status panel: rotating real stats (val_loss, SHAP feature, anomaly count)
- * Project mini canvases: teal / amber / violet-grey per-project
+ * Hero canvas: Sparse node graph, upper-right quadrant
+ * Status panel: Project architecture telemetry
+ * Project mini canvases: DataGate / AmbitionBox AI / RetailIQ
  */
 
 'use strict';
@@ -315,12 +315,12 @@ class MiniCanvas {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
     ctx.fillRect(0, 0, w, h);
 
-    // AQI heatmap bands — teal theme
+    // Data quality severity bands — teal theme
     const bands = [
-      { y: 0,   color: 'rgba(0, 212, 255, 0.07)', label: 'GOOD' },
-      { y: 56,  color: 'rgba(0, 212, 255, 0.05)', label: 'MODERATE' },
-      { y: 112, color: 'rgba(0, 212, 255, 0.03)', label: 'UNHEALTHY' },
-      { y: 168, color: 'rgba(139, 92, 246, 0.06)', label: 'HAZARDOUS' },
+      { y: 0,   color: 'rgba(0, 212, 255, 0.07)', label: 'PASS' },
+      { y: 56,  color: 'rgba(0, 212, 255, 0.05)', label: 'INFO' },
+      { y: 112, color: 'rgba(0, 212, 255, 0.03)', label: 'MEDIUM' },
+      { y: 168, color: 'rgba(139, 92, 246, 0.06)', label: 'HIGH' },
       { y: 224, color: 'rgba(139, 92, 246, 0.1)',  label: 'CRITICAL' },
     ];
     bands.forEach(b => {
@@ -331,7 +331,7 @@ class MiniCanvas {
       ctx.fillText(b.label, 8, b.y + 16);
     });
 
-    // LSTM prediction curve
+    // pHash & Laplacian variance signal curve
     ctx.beginPath();
     for (let x = 0; x <= w; x++) {
       const nx = x / w;
@@ -343,7 +343,7 @@ class MiniCanvas {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Sentiment anomaly markers
+    // Detected duplicate / anomaly markers
     [0.25, 0.6, 0.82].forEach(nx => {
       const x = nx * w;
       const y = 140 + Math.sin(nx * 6 + t * 0.05) * 55 + Math.sin(nx * 14 + t * 0.08) * 26;
@@ -361,22 +361,22 @@ class MiniCanvas {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
     ctx.fillRect(0, 0, w, h);
 
-    // SHAP bar chart — amber theme
+    // AmbitionBox AI LightGBM feature attribution — amber theme
     const features = [
-      { label: 'route_len',    val: 0.82, color: 'rgba(245,158,11,0.85)' },
-      { label: 'time_of_day',  val: 0.68, color: 'rgba(245,158,11,0.65)' },
-      { label: 'station_cong', val: 0.55, color: 'rgba(245,158,11,0.45)' },
-      { label: 'weather',      val: 0.41, color: 'rgba(245,158,11,0.32)' },
-      { label: 'season',       val: 0.28, color: 'rgba(245,158,11,0.22)' },
+      { label: 'ind_prior',  val: 0.32, color: 'rgba(245,158,11,0.85)' },
+      { label: 'log_age',    val: 0.26, color: 'rgba(245,158,11,0.65)' },
+      { label: 'log_size',   val: 0.19, color: 'rgba(245,158,11,0.45)' },
+      { label: 'loc_prior',  val: 0.15, color: 'rgba(245,158,11,0.32)' },
+      { label: 'is_global',  val: 0.04, color: 'rgba(245,158,11,0.22)' },
     ];
 
     const barH = 30;
     const startY = 24;
-    const maxW = w * 0.6;
+    const maxW = w * 1.4;
 
     features.forEach((f, i) => {
       const y = startY + i * (barH + 10);
-      const fillW = f.val * maxW * (1 + Math.sin(t * 0.02 + i) * 0.015);
+      const fillW = Math.min(w * 0.58, f.val * maxW * (1 + Math.sin(t * 0.02 + i) * 0.015));
 
       ctx.font = `400 9px 'JetBrains Mono'`;
       ctx.fillStyle = 'rgba(240,237,232,0.45)';
@@ -384,19 +384,19 @@ class MiniCanvas {
 
       // Track
       ctx.fillStyle = 'rgba(240,237,232,0.04)';
-      ctx.fillRect(100, y, maxW, barH - 6);
+      ctx.fillRect(100, y, w * 0.58, barH - 6);
       // Fill
       ctx.fillStyle = f.color;
       ctx.fillRect(100, y, fillW, barH - 6);
       // Value
       ctx.fillStyle = 'rgba(240,237,232,0.55)';
-      ctx.fillText(f.val.toFixed(2), 100 + fillW + 6, y + 18);
+      ctx.fillText(`${Math.round(f.val * 100)}%`, 100 + fillW + 6, y + 18);
     });
 
-    // SHAP label
+    // Attribution label
     ctx.font = `400 9px 'JetBrains Mono'`;
     ctx.fillStyle = 'rgba(245,158,11,0.6)';
-    ctx.fillText('SHAP feature importance', 8, h - 12);
+    ctx.fillText('LightGBM feature share (64.1K cos)', 8, h - 12);
   }
 
   drawAegis() {
@@ -447,7 +447,7 @@ class MiniCanvas {
 
     ctx.font = `400 9px 'JetBrains Mono'`;
     ctx.fillStyle = 'rgba(155, 142, 196, 0.6)';
-    ctx.fillText(`● ${Math.floor(7 + Math.sin(t * 0.03) * 2)} anomalies/min`, w - 150, h - 12);
+    ctx.fillText('9 RFM customer segments', w - 155, h - 12);
   }
 
   drawFrame() {
@@ -475,12 +475,12 @@ const StatusPanel = (() => {
   if (!body) return { init: () => {} };
 
   const stats = [
-    { key: 'val_loss',       val: () => (0.089 + Math.random() * 0.006).toFixed(4) },
-    { key: 'shap_top_feat',  val: () => ['route_len', 'station_cong', 'time_of_day'][Math.floor(Math.random()*3)] },
-    { key: 'anomalies',      val: () => `${Math.floor(6 + Math.random() * 4)}/min` },
-    { key: 'epoch',          val: () => `${Math.floor(Math.random()*200)}/200` },
-    { key: 'grad_norm',      val: () => (0.3 + Math.random() * 0.15).toFixed(4) },
-    { key: 'inference_ms',   val: () => `${(3.8 + Math.random() * 0.8).toFixed(1)}ms` },
+    { key: 'datagate_detectors', val: () => '8 CPU checks' },
+    { key: 'ambitionbox_rows',   val: () => '64,128 cos' },
+    { key: 'lightgbm_cv_rmse',   val: () => '0.7536 (5-fold)' },
+    { key: 'retail_rfm_tiers',   val: () => '9 segments' },
+    { key: 'restaurant_orders',  val: () => '200K orders' },
+    { key: 'coffee_txns',        val: () => '149,116 rows' },
   ];
 
   let idx = 0;
